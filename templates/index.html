@@ -63,23 +63,24 @@
       <div class="grid-2">
         <div class="form-group">
           <label class="form-label" data-i18n="lbl_name">Patient Name *</label>
-          <input type="text" class="form-input" id="patient-name-input" placeholder="e.g. Vennela Indukuri" value="Vennela Indukuri" onkeyup="checkPatientAutoAccess()">
+          <input type="text" class="form-input" id="patient-name-input" placeholder="e.g. Vennela Indukuri" onkeyup="checkPatientAutoAccess()">
         </div>
         <div class="form-group">
           <label class="form-label" data-i18n="lbl_id">Patient ID / MRN</label>
-          <input type="text" class="form-input" id="patient-id-input" placeholder="CS-9042" value="CS-9042">
+          <input type="text" class="form-input" id="patient-id-input" placeholder="e.g. CS-9042 (leave blank to auto-create)">
         </div>
       </div>
 
       <div class="grid-2">
         <div class="form-group">
           <label class="form-label" data-i18n="lbl_age">Age *</label>
-          <input type="number" class="form-input" id="patient-age" placeholder="28" value="28">
+          <input type="number" class="form-input" id="patient-age" placeholder="e.g. 28" min="0" max="120">
         </div>
         <div class="grid-2" style="gap: 12px;">
           <div class="form-group">
-            <label class="form-label" data-i18n="lbl_gender">Gender</label>
+            <label class="form-label" data-i18n="lbl_gender">Gender *</label>
             <select class="form-select" id="patient-gender">
+              <option value="" selected disabled>Select</option>
               <option value="Female">Female</option>
               <option value="Male">Male</option>
               <option value="Other">Other</option>
@@ -87,7 +88,7 @@
           </div>
           <div class="form-group">
             <label class="form-label" data-i18n="lbl_phone">Phone Number</label>
-            <input type="text" class="form-input" id="patient-phone" placeholder="+91 98480 12345" value="+91 98480 12345">
+            <input type="text" class="form-input" id="patient-phone" placeholder="e.g. +91 98480 12345">
           </div>
         </div>
       </div>
@@ -130,7 +131,7 @@
       <!-- Save Patient Action Row -->
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 8px;">
         <div style="font-size: 0.82rem; color: var(--text-muted);" id="patient-confirm-subtext">
-          <span style="color: var(--c-cyan-light);">*</span> Required: Patient Name &amp; Age. Click to register or update in database.
+          <span style="color: var(--c-cyan-light);">*</span> Required: Patient Name, Age &amp; Gender. Click to register or update in database.
         </div>
         <button class="btn-action" id="btn-save-patient" type="button" onclick="savePatientDetails()" style="min-width: 220px;">
           <span id="btn-save-patient-icon">✓</span>
@@ -411,7 +412,7 @@
           <span>🌐 All Patients Global Overview</span>
         </button>
         <button class="analytics-tab-btn" id="btn-analytics-patient" onclick="switchAnalyticsView('patient')">
-          <span>👤 Patient-Centric History (<span id="active-patient-name-tab">Vennela</span>)</span>
+          <span>👤 Patient-Centric History (<span id="active-patient-name-tab">—</span>)</span>
         </button>
       </div>
       <div id="analytics-filter-info" style="font-size: 0.85rem; color: var(--text-muted);">

@@ -239,6 +239,11 @@ function validatePatientForm() {
     return { valid: false, message: 'Please enter a valid age between 1 and 120.' };
   }
 
+  const genderSelect = document.getElementById('patient-gender');
+  if (genderSelect && !genderSelect.value) {
+    return { valid: false, message: 'Please select the patient\'s gender.' };
+  }
+
   return { valid: true, name, age, phone: phoneInput ? phoneInput.value.trim() : '' };
 }
 
