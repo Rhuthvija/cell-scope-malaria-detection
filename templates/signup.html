@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create account — CELL SCOPE</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+<meta name="theme-color" content="#0b132b">
+<style>
+  .role-options { display: grid; gap: 10px; }
+  .role-option { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--c-glass-border); border-radius: 10px; cursor: pointer; }
+  .role-option:hover { background: var(--c-glass-hover); }
+  .role-option input { margin-top: 4px; accent-color: var(--c-violet-light); }
+  .role-option strong { display: block; color: var(--c-lavender); font-family: var(--font-heading); }
+  .role-option span { color: var(--text-muted); font-size: 0.82rem; }
+  .form-hint { color: var(--text-muted); font-size: 0.78rem; margin-top: 6px; }
+  .auth-switch { text-align: center; color: var(--text-muted); font-size: 0.88rem; margin-top: 18px; }
+  .auth-switch a { color: var(--c-cyan-light); }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand-logo" href="/">
+    <div class="brand-symbol"></div>
+    <span class="brand-title">CELL SCOPE</span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-item" href="/login">Log in</a>
+  </div>
+</nav>
+
+<div class="main-wrapper" style="max-width: 540px; margin: 50px auto; padding: 0 20px;">
+  <section class="glass-card">
+    <h2 class="card-title" style="margin-bottom: 4px;">📝 Create your account</h2>
+    <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 22px;">
+      Choose your role so Cell Scope shows you the right tools.
+    </p>
+
+    {% if errors %}
+    <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid var(--c-red); border-radius: 8px; padding: 10px 14px; color: #fca5a5; font-size: 0.88rem; margin-bottom: 16px;">
+      {% for e in errors %}<div>{{ e }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" autocomplete="on">
+      <div class="form-group">
+        <span class="form-label">I am a…</span>
+        <div class="role-options">
+          <label class="role-option">
+            <input type="radio" name="role" value="asha" {% if form.get('role', 'asha') == 'asha' %}checked{% endif %}>
+            <div><strong>ASHA Worker</strong><span>Run tests and see your own patients. Ready to use straight away.</span></div>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="doctor" {% if form.get('role') == 'doctor' %}checked{% endif %}>
+            <div><strong>PHC Doctor</strong><span>Run tests, see all records, referrals and the outbreak map. An admin approves this account first.</span></div>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="district" {% if form.get('role') == 'district' %}checked{% endif %}>
+            <div><strong>District Malaria Officer</strong><span>Records, analytics and the outbreak map. An admin approves this account first.</span></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="display_name">Full name</label>
+        <input class="form-input" id="display_name" name="display_name" type="text" autocomplete="name" required
+               value="{{ form.get('display_name', '') }}" placeholder="e.g. Padma K">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-input" id="username" name="username" type="text" autocomplete="username" required
+               minlength="3" maxlength="30" pattern="[a-zA-Z0-9._]+" value="{{ form.get('username', '') }}" placeholder="e.g. asha.padma">
+        <div class="form-hint">Small letters, numbers, dots or underscores. You'll use this to log in.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="village">Village <span style="color: var(--text-muted); font-weight: 400;">(ASHA workers)</span></label>
+        <input class="form-input" id="village" name="village" type="text" value="{{ form.get('village', '') }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="district">District</label>
+        <input class="form-input" id="district" name="district" type="text" value="{{ form.get('district', '') }}" placeholder="e.g. Bhadradri Kothagudem">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <div class="form-hint">At least 8 characters.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="confirm">Confirm password</label>
+        <input class="form-input" id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <button class="btn-action" type="submit" style="width: 100%; justify-content: center; margin-top: 8px;">Create account</button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+  </section>
+</div>
+
+</body>
+</html>

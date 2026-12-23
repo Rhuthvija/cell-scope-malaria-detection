@@ -398,6 +398,13 @@ async function applyUserRole() {
     out.setAttribute('data-i18n', 'logout');
     out.textContent = t('logout');
     links.appendChild(chip);
+    if (currentUser.role === 'admin') {
+      const adm = document.createElement('a');
+      adm.className = 'nav-item';
+      adm.href = '/admin/users';
+      adm.textContent = 'Accounts';
+      links.appendChild(adm);
+    }
     links.appendChild(out);
   }
 

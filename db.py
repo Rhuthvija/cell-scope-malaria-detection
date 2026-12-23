@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS users (
     village TEXT DEFAULT '',
     district TEXT DEFAULT '',
     password_hash TEXT NOT NULL,
+    active INTEGER DEFAULT 1,        -- 0 = signed up, waiting for an admin to approve
     created_at TEXT NOT NULL
 );
 """
@@ -110,6 +111,7 @@ def init_db():
             "ALTER TABLE visits ADD COLUMN longitude REAL",
             "ALTER TABLE visits ADD COLUMN referred INTEGER DEFAULT 0",
             "ALTER TABLE visits ADD COLUMN created_by TEXT DEFAULT ''",
+            "ALTER TABLE users ADD COLUMN active INTEGER DEFAULT 1",
         ]:
             try:
                 conn.execute(col_def)
@@ -521,7 +523,8 @@ def _seed_demo_users(conn):
         )
 
 
-def create_user(username: str, display_name: str, role: str, password: str, village: str = "", district: str = ""):
+def create_user(username: str, display_name: str, role: str, password: str, village: str = "", district: str = "",
+                active: bool = True):
     from werkzeug.security import generate_password_hash
     if role not in ROLES:
         raise ValueError(f"role must be one of {ROLES}")
@@ -529,11 +532,34 @@ def create_user(username: str, display_name: str, role: str, password: str, vill
         raise ValueError("password must be at least 8 characters")
     with get_conn() as conn:
         conn.execute(
-            "INSERT INTO users (username, display_name, role, village, district, password_hash, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO users (username, display_name, role, village, district, password_hash, active, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (username.strip().lower(), display_name.strip(), role, village.strip(), district.strip(),
-             generate_password_hash(password), datetime.now(timezone.utc).isoformat()),
+             generate_password_hash(password), 1 if active else 0, datetime.now(timezone.utc).isoformat()),
         )
+
+
+def username_taken(username: str) -> bool:
+    with get_conn() as conn:
+        return conn.execute("SELECT 1 FROM users WHERE username = ?", ((username or "").strip().lower(),)).fetchone() is not None
+
+
+def pending_users():
+    """Accounts that signed up as doctor / district officer and are waiting for approval."""
+    with get_conn() as conn:
+        return [dict(r) for r in conn.execute(
+            "SELECT username, display_name, role, village, district, created_at FROM users "
+            "WHERE active = 0 ORDER BY created_at").fetchall()]
+
+
+def set_user_active(username: str, active: bool):
+    with get_conn() as conn:
+        conn.execute("UPDATE users SET active = ? WHERE username = ?", (1 if active else 0, username))
+
+
+def delete_user(username: str):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM users WHERE username = ? AND active = 0", (username,))
 
 
 def verify_user(username: str, password: str):
@@ -549,9 +575,11 @@ def verify_user(username: str, password: str):
 
 
 def get_user(username: str):
+    """Active accounts only: a signed-up account can't be used until it is approved."""
     with get_conn() as conn:
         row = conn.execute(
-            "SELECT id, username, display_name, role, village, district FROM users WHERE username = ?",
+            "SELECT id, username, display_name, role, village, district FROM users "
+            "WHERE username = ? AND COALESCE(active, 1) = 1",
             (username,)).fetchone()
         return dict(row) if row else None
 
@@ -559,4 +587,5 @@ def get_user(username: str):
 def list_users():
     with get_conn() as conn:
         return [dict(r) for r in conn.execute(
-            "SELECT username, display_name, role, village, district FROM users ORDER BY role, username").fetchall()]
+            "SELECT username, display_name, role, village, district, COALESCE(active, 1) AS active "
+            "FROM users ORDER BY role, username").fetchall()]

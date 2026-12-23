@@ -7,6 +7,7 @@ patient database persistence, per-patient analytics, and PDF report downloads.
 
 import base64
 import hmac
+import re
 import time
 from collections import defaultdict, deque
 import io
@@ -126,7 +127,7 @@ ROLE_PAGES = {
     "admin": ["home", "diagnosis", "tracking", "analytics", "outbreaks"],
 }
 ROLE_LABELS = {"asha": "ASHA Worker", "doctor": "PHC Doctor", "district": "District Officer", "admin": "Admin"}
-PUBLIC_PATHS = {"/login", "/health", "/sw.js"}
+PUBLIC_PATHS = {"/", "/login", "/signup", "/health", "/sw.js"}   # "/" shows the welcome page when logged out
 CAN_DIAGNOSE = {"asha", "doctor", "admin"}
 CAN_SURVEIL = {"doctor", "district", "admin"}
 
@@ -165,23 +166,100 @@ def login():
     error = None
     if request.method == "POST":
         user = db.verify_user(request.form.get("username", ""), request.form.get("password", ""))
-        if user:
+        if user and not user.get("active", 1):
+            error = "Your account is waiting for an admin to approve it. Please try again later."
+        elif user:
             session.clear()
             session["user"] = user["username"]
             session.permanent = True
             nxt = request.args.get("next") or "/"
             return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else "/")
-        error = "Wrong username or password."
-        time.sleep(0.5)   # slow down password guessing
+        else:
+            error = "Wrong username or password."
+            time.sleep(0.5)   # slow down password guessing
     return render_template("login.html", error=error, demo=demo,
                            demo_users=db.DEMO_USERS if demo else [], demo_password=db.DEMO_PASSWORD,
-                           role_labels=ROLE_LABELS)
+                           role_labels=ROLE_LABELS, notice=request.args.get("notice", ""))
+
+
+# Sign-up. Anyone can create an ASHA account and start at once (an ASHA only
+# sees her own patients). Doctor and district-officer accounts can see every
+# patient's records, so they stay locked until an admin approves them.
+SIGNUP_ROLES = {"asha": "ASHA Worker", "doctor": "PHC Doctor", "district": "District Malaria Officer"}
+NEEDS_APPROVAL = {"doctor", "district"}
+USERNAME_RE = re.compile(r"^[a-z0-9._]{3,30}$")
+SIGNUPS_PER_HOUR = 5
+_signup_hits = defaultdict(deque)
+
+
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    if not REQUIRE_LOGIN:
+        return redirect(url_for("index"))
+    errors, form = [], {}
+    if request.method == "POST":
+        form = {k: (request.form.get(k) or "").strip() for k in
+                ("display_name", "username", "role", "village", "district")}
+        form["username"] = form["username"].lower()
+        password, confirm = request.form.get("password", ""), request.form.get("confirm", "")
+
+        hits, now = _signup_hits[_client_ip()], time.time()
+        while hits and now - hits[0] > 3600:
+            hits.popleft()
+        if len(hits) >= SIGNUPS_PER_HOUR:
+            errors.append("Too many sign-ups from this device. Please try again in an hour.")
+        if not form["display_name"]:
+            errors.append("Please enter your name.")
+        if not USERNAME_RE.match(form["username"]):
+            errors.append("Username: 3–30 characters, using only small letters, numbers, dots or underscores.")
+        elif db.username_taken(form["username"]):
+            errors.append("That username is already taken. Please choose another.")
+        if form["role"] not in SIGNUP_ROLES:
+            errors.append("Please choose your role.")
+        if form["role"] == "asha" and not form["village"]:
+            errors.append("ASHA workers: please enter your village.")
+        if form["role"] in NEEDS_APPROVAL and not form["district"]:
+            errors.append("Please enter your district.")
+        if len(password) < 8:
+            errors.append("Password must be at least 8 characters.")
+        elif password != confirm:
+            errors.append("The two passwords don't match.")
+
+        if not errors:
+            hits.append(now)
+            needs_approval = form["role"] in NEEDS_APPROVAL
+            db.create_user(form["username"], form["display_name"], form["role"], password,
+                           form["village"], form["district"], active=not needs_approval)
+            if needs_approval:
+                return redirect(url_for("login", notice="pending"))
+            session.clear()
+            session["user"] = form["username"]
+            session.permanent = True
+            return redirect("/")
+    return render_template("signup.html", errors=errors, form=form, roles=SIGNUP_ROLES)
+
+
+# Admin: approve doctor / district-officer sign-ups
+@app.route("/admin/users", methods=["GET", "POST"])
+def admin_users():
+    user = current_user()
+    if not user or user["role"] != "admin":
+        return redirect("/")
+    if request.method == "POST":
+        username, action = request.form.get("username", ""), request.form.get("action", "")
+        if action == "approve":
+            db.set_user_active(username, True)
+        elif action == "reject":
+            db.delete_user(username)
+        return redirect(url_for("admin_users"))
+    return render_template("admin_users.html", pending=db.pending_users(),
+                           users=db.list_users(), role_labels=ROLE_LABELS)
 
 
 @app.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("login"))
+    return redirect("/")
 
 
 @app.route("/api/me")
@@ -617,6 +695,9 @@ compute_risk_assessment = get_risk_band
 
 @app.route("/")
 def index():
+    # Logged out: the welcome page (title, what Cell Scope does, log in / sign up).
+    if REQUIRE_LOGIN and not current_user():
+        return render_template("landing.html")
     return render_template("index.html")
 
 @app.route("/track")

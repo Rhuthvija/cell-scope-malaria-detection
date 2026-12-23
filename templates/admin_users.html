@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accounts — CELL SCOPE</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<meta name="theme-color" content="#0b132b">
+<style>
+  .acct-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .acct-table th, .acct-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--c-glass-border); }
+  .acct-table th { color: var(--text-muted); font-weight: 500; }
+  .acct-actions { display: flex; gap: 8px; }
+  .acct-actions form { margin: 0; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand-logo" href="/">
+    <div class="brand-symbol"></div>
+    <span class="brand-title">CELL SCOPE</span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-item" href="/">Back to app</a>
+    <a class="nav-item" href="/logout">Log out</a>
+  </div>
+</nav>
+
+<div class="main-wrapper" style="max-width: 980px; margin: 40px auto; padding: 0 20px;">
+  <section class="glass-card" style="margin-bottom: 22px;">
+    <h2 class="card-title">⏳ Waiting for approval</h2>
+    {% if pending %}
+    <table class="acct-table">
+      <tr><th>Name</th><th>Username</th><th>Role</th><th>District</th><th>Signed up</th><th></th></tr>
+      {% for u in pending %}
+      <tr>
+        <td>{{ u.display_name }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ role_labels[u.role] }}</td>
+        <td>{{ u.district }}</td>
+        <td>{{ u.created_at[:10] }}</td>
+        <td class="acct-actions">
+          <form method="post"><input type="hidden" name="username" value="{{ u.username }}"><input type="hidden" name="action" value="approve">
+            <button class="btn-action" type="submit" style="padding: 6px 14px; font-size: 0.82rem;">Approve</button></form>
+          <form method="post" onsubmit="return confirm('Remove this sign-up?');"><input type="hidden" name="username" value="{{ u.username }}"><input type="hidden" name="action" value="reject">
+            <button class="btn-sm-secondary" type="submit">Reject</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p style="color: var(--text-muted);">No one is waiting. New doctor and district-officer sign-ups will show up here.</p>
+    {% endif %}
+  </section>
+
+  <section class="glass-card">
+    <h2 class="card-title">👥 All accounts</h2>
+    <table class="acct-table">
+      <tr><th>Username</th><th>Name</th><th>Role</th><th>Village</th><th>District</th><th>Status</th></tr>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td><td>{{ u.display_name }}</td><td>{{ role_labels[u.role] }}</td>
+        <td>{{ u.village }}</td><td>{{ u.district }}</td><td>{{ 'Active' if u.active else 'Pending' }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+
+</body>
+</html>

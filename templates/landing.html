@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CELL SCOPE — AI Malaria Screening for Rural Health Centres</title>
+<meta name="description" content="AI-powered malaria screening from a single blood smear image, for ASHA workers, PHC doctors and district malaria officers.">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+<meta name="theme-color" content="#0b132b">
+<style>
+  .landing-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-hero-outline { background: transparent; border: 1.5px solid rgba(221, 214, 254, 0.55); box-shadow: none; }
+  .btn-hero-outline:hover { background: rgba(255, 255, 255, 0.08); box-shadow: none; }
+  .landing-intro { color: #e2e8f0; text-shadow: 0 2px 12px rgba(0,0,0,.75); font-size: 1.02rem; line-height: 1.6; max-width: 620px; margin: -18px auto 34px; }
+  .landing-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; max-width: 1100px; margin: 0 auto 30px; padding: 0 20px; }
+  .landing-features .glass-card h3 { font-family: var(--font-heading); font-size: 1.05rem; color: var(--c-lavender); margin-bottom: 8px; }
+  .landing-features .glass-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; }
+  .landing-note { text-align: center; color: var(--text-muted); font-size: 0.82rem; max-width: 760px; margin: 10px auto 50px; padding: 0 20px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand-logo" href="/">
+    <div class="brand-symbol"></div>
+    <span class="brand-title">CELL SCOPE</span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-item" href="/login">Log in</a>
+    <a class="nav-item active" href="/signup">Create account</a>
+  </div>
+</nav>
+
+<section class="hero-section" id="page-home">
+  <canvas id="cellular-canvas" aria-hidden="true"></canvas>
+  <div class="hero-content">
+    <h1 class="hero-title">CELL SCOPE</h1>
+    <p class="hero-slogan">Detect Early. Monitor Smarter. Save Lives.</p>
+    <p class="landing-intro">
+      AI malaria screening from a single blood smear photo, built for primary health centres
+      and ASHA workers who don't have a lab technician nearby.
+    </p>
+    <div class="landing-actions">
+      <a class="btn-hero" href="/login">
+        Log in
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a class="btn-hero btn-hero-outline" href="/signup">Create account</a>
+    </div>
+  </div>
+</section>
+
+<div class="landing-features">
+  <section class="glass-card">
+    <h3>🔬 Screen in seconds</h3>
+    <p>Upload a photo of a Giemsa-stained smear. Cell Scope finds every red blood cell, flags infected ones and estimates parasitemia.</p>
+  </section>
+  <section class="glass-card">
+    <h3>🩺 Know what to do next</h3>
+    <p>A clear risk level, plain-language next steps, a WhatsApp referral message for the PHC and a 108 button for critical cases.</p>
+  </section>
+  <section class="glass-card">
+    <h3>🗺️ Catch outbreaks early</h3>
+    <p>Doctors and district officers see village hotspots on a map, so clusters are noticed before they spread.</p>
+  </section>
+  <section class="glass-card">
+    <h3>📶 Built for rural clinics</h3>
+    <p>Works on weak connections, opens offline, and speaks Telugu, Hindi and English.</p>
+  </section>
+</div>
+
+<p class="landing-note">
+  ⚠️ Cell Scope is a screening aid, not a diagnostic device. A confirmed diagnosis must come from a trained
+  microscopist or an approved rapid diagnostic test (RDT).
+</p>
+
+<script src="{{ url_for('static', filename='js/hero.js') }}"></script>
+</body>
+</html>
